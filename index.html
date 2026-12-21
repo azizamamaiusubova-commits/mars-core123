@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Onlisjek Shop — Modern Online Store</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            ink: '#0f172a',
+            muted: '#64748b',
+            line: '#e2e8f0',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Smooth drawer & modal transitions */
+    .drawer-backdrop {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .drawer-panel {
+      transform: translateX(100%);
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .drawer-panel.open {
+      transform: translateX(0);
+    }
+    .modal-backdrop {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .modal-card {
+      transform: translateY(12px) scale(0.98);
+      transition: transform 0.22s ease;
+    }
+    .modal-backdrop.open .modal-card {
+      transform: translateY(0) scale(1);
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-white text-ink font-sans antialiased selection:bg-ink selection:text-white">
+  <!-- Top Announcement Bar -->
+  <div class="bg-ink text-white text-xs py-2 px-4 text-center tracking-wide">
+    Complimentary express delivery across Tashkent &amp; nationwide on orders over $120.
+  </div>
+
+  <!-- Sticky Header -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-line">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="h-16 flex items-center justify-between gap-4">
+        <!-- Brand Logo -->
+        <a href="#top" class="flex items-center gap-2.5 shrink-0 group" aria-label="Onlisjek Shop Home">
+          <span class="w-8 h-8 rounded-lg bg-ink text-white flex items-center justify-center font-semibold text-sm tracking-tight group-hover:bg-neutral-800 transition">
+            O
+          </span>
+          <span class="font-semibold text-base sm:text-lg tracking-tight text-ink">
+            Onlisjek Shop
+          </span>
+        </a>
+
+        <!-- Navigation Links (Desktop) -->
+        <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-muted" aria-label="Primary">
+          <a href="#catalog" data-nav="featured" class="nav-link hover:text-ink transition py-1">Featured</a>
+          <a href="#categories" data-nav="categories" class="nav-link hover:text-ink transition py-1">Categories</a>
+          <a href="#deals" data-nav="deals" class="nav-link hover:text-ink transition py-1">Deals</a>
+        </nav>
+
+        <!-- Search Bar (Desktop & Tablet) -->
+        <div class="hidden sm:flex items-center flex-1 max-w-xs lg:max-w-sm relative">
+          <svg class="w-4 h-4 text-muted absolute left-3.5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="7" />
+            <path stroke-linecap="round" d="M20 20l-3.5-3.5" />
+          </svg>
+          <input
+            id="searchInputDesktop"
+            type="search"
+            placeholder="Search products..."
+            aria-label="Search products"
+            class="w-full pl-10 pr-4 py-2 text-sm bg-neutral-50 border border-line rounded-xl focus:outline-none focus:border-ink focus:bg-white transition"
+          />
+        </div>
+
+        <!-- Cart Button -->
+        <button
+          id="openCartBtn"
+          type="button"
+          class="relative inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-line bg-white hover:border-ink text-sm font-medium text-ink transition shrink-0"
+          aria-label="Open shopping cart"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+          </svg>
+          <span class="hidden sm:inline">Cart</span>
+          <span
+            id="cartCountBadge"
+            class="inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1.5 rounded-full bg-ink text-white text-xs font-semibold"
+          >
+            0
+          </span>
+        </button>
+      </div>
+
+      <!-- Mobile Search Bar -->
+      <div class="sm:hidden pb-3">
+        <div class="relative">
+          <svg class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="7" />
+            <path stroke-linecap="round" d="M20 20l-3.5-3.5" />
+          </svg>
+          <input
+            id="searchInputMobile"
+            type="search"
+            placeholder="Search products..."
+            aria-label="Search products"
+            class="w-full pl-10 pr-4 py-2 text-sm bg-neutral-50 border border-line rounded-xl focus:outline-none focus:border-ink focus:bg-white transition"
+          />
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero Banner -->
+    <section class="border-b border-line bg-neutral-50/70">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          <div class="lg:col-span-7 space-y-6">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-line bg-white text-xs font-medium text-muted">
+              <span class="w-1.5 h-1.5 rounded-full bg-ink"></span>
+              Curated Essentials • Autumn / Winter Edit
+            </div>
+            <h1 class="text-3xl sm:text-5xl font-bold tracking-tight text-ink leading-[1.1]">
+              Everyday objects designed with quiet precision.
+            </h1>
+            <p class="text-base sm:text-lg text-muted max-w-xl leading-relaxed">
+              Explore minimalist electronics, tailored apparel, architectural homeware, and daily accessories built to last.
+            </p>
+            <div class="flex flex-wrap items-center gap-3 pt-1">
+              <a
+                href="#catalog"
+                class="inline-flex items-center justify-center px-6 py-3 rounded-xl bg-ink text-white text-sm font-medium hover:bg-neutral-800 transition"
+              >
+                Shop Collection
+              </a>
+              <button
+                id="heroDealsBtn"
+                type="button"
+                class="inline-flex items-center justify-center px-5 py-3 rounded-xl border border-line bg-white text-ink text-sm font-medium hover:border-ink transition"
+              >
+                Explore Deals
+              </button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5">
+            <div class="relative rounded-2xl overflow-hidden border border-line bg-white aspect-[4/3]">
+              <img
+                src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=1000&q=80"
+                onerror="this.onerror=null;this.src='https://placehold.co/800x600/f8fafc/0f172a?text=Onlisjek+Shop';"
+                alt="Studio headphones on minimalist surface"
+                class="w-full h-full object-cover"
+              />
+              <div class="absolute bottom-3 left-3 right-3 bg-white/95 backdrop-blur border border-line rounded-xl p-3.5 flex items-center justify-between gap-3">
+                <div>
+                  <p class="text-xs text-muted font-medium">Featured Pick</p>
+                  <p class="text-sm font-semibold text-ink">Studio ANC Headphones</p>
+                </div>
+                <span class="text-sm font-semibold text-ink">$189.00</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Category Filters & Toolbar -->
+    <section id="categories" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-6">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <!-- Category Pills -->
+        <div id="categoryPills" class="flex items-center gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Product categories">
+          <button type="button" data-category="All" class="cat-pill active px-4 py-2 rounded-xl text-sm font-medium border transition shrink-0 bg-ink text-white border-ink">All</button>
+          <button type="button" data-category="Electronics" class="cat-pill px-4 py-2 rounded-xl text-sm font-medium border transition shrink-0 bg-white text-muted border-line hover:border-ink hover:text-ink">Electronics</button>
+          <button type="button" data-category="Apparel" class="cat-pill px-4 py-2 rounded-xl text-sm font-medium border transition shrink-0 bg-white text-muted border-line hover:border-ink hover:text-ink">Apparel</button>
+          <button type="button" data-category="Home" class="cat-pill px-4 py-2 rounded-xl text-sm font-medium border transition shrink-0 bg-white text-muted border-line hover:border-ink hover:text-ink">Home</button>
+          <button type="button" data-category="Accessories" class="cat-pill px-4 py-2 rounded-xl text-sm font-medium border transition shrink-0 bg-white text-muted border-line hover:border-ink hover:text-ink">Accessories</button>
+        </div>
+
+        <!-- Sort & Count -->
+        <div class="flex items-center justify-between md:justify-end gap-3 text-sm">
+          <span id="resultsCount" class="text-muted">Showing 8 products</span>
+          <label for="sortSelect" class="sr-only">Sort products</label>
+          <select
+            id="sortSelect"
+            class="px-3 py-2 rounded-xl border border-line bg-white text-ink text-sm focus:outline-none focus:border-ink transition"
+          >
+            <option value="featured">Sort: Featured</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+            <option value="rating">Highest Rated</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Deals Banner Strip -->
+      <div id="deals" class="mt-6 rounded-2xl border border-line bg-neutral-50 px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span class="px-2.5 py-0.5 rounded-full bg-ink text-white text-xs font-semibold">DEALS</span>
+          <p class="text-sm text-ink">
+            Save up to 25% on select Electronics &amp; Home items marked with a Deal badge.
+          </p>
+        </div>
+        <button
+          id="dealsOnlyToggle"
+          type="button"
+          class="text-xs font-semibold px-3.5 py-1.5 rounded-lg border border-line bg-white hover:border-ink transition self-start sm:self-auto"
+        >
+          Show Deals Only
+        </button>
+      </div>
+    </section>
+
+    <!-- Product Grid -->
+    <section id="catalog" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
+      <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="hidden text-center py-16 border border-dashed border-line rounded-2xl mt-4">
+        <p class="text-base font-medium text-ink">No matching products found</p>
+        <p class="text-sm text-muted mt-1">Try clearing your search query or switching categories.</p>
+        <button
+          id="resetFiltersBtn"
+          type="button"
+          class="mt-4 px-4 py-2 rounded-xl bg-ink text-white text-sm font-medium hover:bg-neutral-800 transition"
+        >
+          Reset Filters
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Minimalist Footer -->
+  <footer class="border-t border-line bg-neutral-50/50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-muted">
+      <div class="flex items-center gap-2">
+        <span class="font-semibold text-ink">Onlisjek Shop</span>
+        <span>•</span>
+        <span>Tashkent, Uzbekistan</span>
+      </div>
+      <p>Clean commerce demo with instant cart &amp; +998 checkout validation.</p>
+    </div>
+  </footer>
+
+  <!-- Quick View Modal -->
+  <div
+    id="quickViewModal"
+    class="modal-backdrop fixed inset-0 z-50 bg-black/40 backdrop-blur-[2px] flex items-center justify-center p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="qvTitle"
+  >
+    <div class="modal-card bg-white border border-line rounded-2xl max-w-2xl w-full overflow-hidden shadow-xl">
+      <div class="grid grid-cols-1 md:grid-cols-2">
+        <div class="bg-neutral-100 aspect-square md:aspect-auto relative">
+          <img
+            id="qvImage"
+            src=""
+            alt=""
+            class="w-full h-full object-cover"
+          />
+        </div>
+        <div class="p-6 flex flex-col justify-between gap-5">
+          <div>
+            <div class="flex items-start justify-between gap-3">
+              <span id="qvCategory" class="text-xs font-medium px-2.5 py-1 rounded-full bg-neutral-100 text-muted"></span>
+              <button
+                id="closeQvBtn"
+                type="button"
+                aria-label="Close quick view"
+                class="w-8 h-8 rounded-lg border border-line flex items-center justify-center text-muted hover:text-ink hover:border-ink transition"
+              >
+                ✕
+              </button>
+            </div>
+            <h2 id="qvTitle" class="text-xl font-bold text-ink mt-3"></h2>
+            <div class="flex items-center gap-3 mt-2">
+              <span id="qvPrice" class="text-lg font-semibold text-ink"></span>
+              <span id="qvRating" class="text-sm text-muted"></span>
+            </div>
+            <p id="qvDescription" class="text-sm text-muted mt-4 leading-relaxed"></p>
+          </div>
+          <div class="flex items-center gap-3 pt-2 border-t border-line">
+            <button
+              id="qvAddToCartBtn"
+              type="button"
+              class="flex-1 py-3 px-4 rounded-xl bg-ink text-white text-sm font-medium hover:bg-neutral-800 transition"
+            >
+              Add to Cart
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide-Over Shopping Cart Drawer -->
+  <div
+    id="cartBackdrop"
+    class="drawer-backdrop fixed inset-0 z-40 bg-black/40 backdrop-blur-[2px]"
+    aria-hidden="true"
+  ></div>
+  <aside
+    id="cartDrawer"
+    class="drawer-panel fixed top-0 right-0 z-50 h-full w-full max-w-md bg-white border-l border-line flex flex-col shadow-2xl"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Shopping cart"
+  >
+    <!-- Drawer Header -->
+    <div class="px-5 py-4 border-b border-line flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <h2 class="text-base font-semibold text-ink">Shopping Cart</h2>
+        <span id="drawerItemCount" class="text-xs px-2 py-0.5 rounded-full bg-neutral-100 text-muted font-medium">0 items</span>
+      </div>
+      <button
+        id="closeCartBtn"
+        type="button"
+        aria-label="Close cart"
+        class="w-8 h-8 rounded-lg border border-line flex items-center justify-center text-muted hover:text-ink hover:border-ink transition"
+      >
+        ✕
+      </button>
+    </div>
+
+    <!-- Cart Items + Checkout Body -->
+    <div class="flex-1 overflow-y-auto px-5 py-4 space-y-5">
+      <div id="cartItemsContainer" class="space-y-3"></div>
+
+      <!-- Empty Cart Notice -->
+      <div id="cartEmptyState" class="text-center py-10 border border-dashed border-line rounded-2xl">
+        <p class="text-sm font-medium text-ink">Your cart is currently empty</p>
+        <p class="text-xs text-muted mt-1">Add items from the catalog to start checkout.</p>
+      </div>
+
+      <!-- Simulated Checkout Form -->
+      <form id="checkoutForm" class="hidden border-t border-line pt-5 space-y-4" novalidate>
+        <h3 class="text-sm font-semibold text-ink">Express Checkout</h3>
+
+        <div>
+          <label for="customerName" class="block text-xs font-medium text-muted mb-1.5">
+            Full Name <span class="text-red-600">*</span>
+          </label>
+          <input
+            id="customerName"
+            name="customerName"
+            type="text"
+            required
+            placeholder="Aziza Karimova"
+            class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-line bg-white focus:outline-none focus:border-ink transition"
+          />
+          <p id="nameError" class="hidden text-xs text-red-600 mt-1">Please enter your full name (at least 2 characters).</p>
+        </div>
+
+        <div>
+          <label for="customerPhone" class="block text-xs font-medium text-muted mb-1.5">
+            Phone Number <span class="text-red-600">*</span>
+          </label>
+          <input
+            id="customerPhone"
+            name="customerPhone"
+            type="tel"
+            required
+            placeholder="+998 90 123 45 67"
+            value="+998 "
+            class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-line bg-white focus:outline-none focus:border-ink transition"
+          />
+          <p id="phoneError" class="hidden text-xs text-red-600 mt-1">Enter a valid Uzbekistan number: +998 XX XXX XX XX (9 digits).</p>
+        </div>
+
+        <div class="rounded-xl bg-neutral-50 border border-line p-3.5 space-y-1.5 text-sm">
+          <div class="flex justify-between text-muted">
+            <span>Subtotal</span>
+            <span id="cartSubtotal" class="font-medium text-ink">$0.00</span>
+          </div>
+          <div class="flex justify-between text-muted">
+            <span>Delivery</span>
+            <span id="cartDelivery" class="font-medium text-ink">Free</span>
+          </div>
+          <div class="flex justify-between font-semibold text-ink pt-1.5 border-t border-line">
+            <span>Total</span>
+            <span id="cartTotal">$0.00</span>
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          class="w-full py-3 px-4 rounded-xl bg-ink text-white text-sm font-medium hover:bg-neutral-800 transition"
+        >
+          Place Order
+        </button>
+      </form>
+
+      <!-- Order Confirmation Banner -->
+      <div id="orderConfirmation" class="hidden rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-950 space-y-1.5">
+        <p class="font-semibold">Order confirmed!</p>
+        <p id="confirmationDetails" class="text-xs text-emerald-900 leading-relaxed"></p>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Subtle Toast Notification -->
+  <div
+    id="toast"
+    class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-xl bg-ink text-white text-xs sm:text-sm font-medium shadow-lg opacity-0 pointer-events-none transition-opacity duration-200"
+    role="status"
+    aria-live="polite"
+  ></div>
+
+  <script>
+    /**
+     * Onlisjek Shop Application State & Logic
+     * Self-contained client-side e-commerce storefront.
+     */
+    const PRODUCTS = [
+      {
+        id: 'p1',
+        name: 'Studio ANC Headphones',
+        category: 'Electronics',
+        price: 189.0,
+        compareAt: 229.0,
+        rating: 4.9,
+        reviews: 142,
+        isDeal: true,
+        image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80',
+        description: 'Lightweight wireless over-ear headphones with adaptive noise cancellation, 36-hour battery life, and USB-C fast charging.'
+      },
+      {
+        id: 'p2',
+        name: 'Heavyweight Cotton Overshirt',
+        category: 'Apparel',
+        price: 94.0,
+        compareAt: null,
+        rating: 4.7,
+        reviews: 86,
+        isDeal: false,
+        image: 'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=800&q=80',
+        description: 'Structured boxy overshirt crafted from 380gsm brushed organic cotton twill with matte horn buttons.'
+      },
+      {
+        id: 'p3',
+        name: 'Ceramic Pour-Over Carafe Set',
+        category: 'Home',
+        price: 58.0,
+        compareAt: 72.0,
+        rating: 4.8,
+        reviews: 64,
+        isDeal: true,
+        image: 'https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?auto=format&fit=crop&w=800&q=80',
+        description: 'Hand-glazed stoneware dripper and thermal server engineered for balanced extraction and clean pours.'
+      },
+      {
+        id: 'p4',
+        name: 'Minimalist Leather Card Folio',
+        category: 'Accessories',
+        price: 46.0,
+        compareAt: null,
+        rating: 4.6,
+        reviews: 119,
+        isDeal: false,
+        image: 'https://images.unsplash.com/photo-1627123424574-724758594e93?auto=format&fit=crop&w=800&q=80',
+        description: 'Vegetable-tanned full-grain wallet holding up to 8 cards plus folded bills with RFID-shielded lining.'
+      },
+      {
+        id: 'p5',
+        name: 'MagSafe Desk Charging Dock',
+        category: 'Electronics',
+        price: 79.0,
+        compareAt: 99.0,
+        rating: 4.8,
+        reviews: 203,
+        isDeal: true,
+        image: 'https://images.unsplash.com/photo-1586816821903-22a036c6e1c3?auto=format&fit=crop&w=800&q=80',
+        description: 'CNC-machined aluminum stand delivering 15W magnetic phone charging and simultaneous earbud power.'
+      },
+      {
+        id: 'p6',
+        name: 'Merino Ribbed Beanie',
+        category: 'Apparel',
+        price: 38.0,
+        compareAt: null,
+        rating: 4.5,
+        reviews: 51,
+        isDeal: false,
+        image: 'https://images.unsplash.com/photo-1576871337632-b9aef4c17ab9?auto=format&fit=crop&w=800&q=80',
+        description: 'Breathable itch-free merino wool cuff beanie spun for crisp mornings and effortless layering.'
+      },
+      {
+        id: 'p7',
+        name: 'Linear Desk Lamp',
+        category: 'Home',
+        price: 124.0,
+        compareAt: 155.0,
+        rating: 4.9,
+        reviews: 94,
+        isDeal: true,
+        image: 'https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=800&q=80',
+        description: 'Steplessly dimmable warm-to-neutral LED task lamp with weighted matte base and glare-free diffuser.'
+      },
+      {
+        id: 'p8',
+        name: 'Everyday 18L Commuter Pack',
+        category: 'Accessories',
+        price: 112.0,
+        compareAt: null,
+        rating: 4.7,
+        reviews: 167,
+        isDeal: false,
+        image: 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=800&q=80',
+        description: 'Weather-resistant recycled nylon backpack with suspended 16-inch laptop sleeve and hidden passport pocket.'
+      }
+    ];
+
+    const state = {
+      category: 'All',
+      search: '',
+      sort: 'featured',
+      dealsOnly: false,
+      cart: [],
+      activeQuickViewId: null
+    };
+
+    const FALLBACK_IMG = 'https://placehold.co/600x600/f8fafc/0f172a?text=Onlisjek+Shop';
+
+    // DOM References
+    const productGrid = document.getElementById('productGrid');
+    const emptyState = document.getElementById('emptyState');
+    const resultsCount = document.getElementById('resultsCount');
+    const categoryPills = document.getElementById('categoryPills');
+    const sortSelect = document.getElementById('sortSelect');
+    const dealsOnlyToggle = document.getElementById('dealsOnlyToggle');
+    const searchInputDesktop = document.getElementById('searchInputDesktop');
+    const searchInputMobile = document.getElementById('searchInputMobile');
+    const resetFiltersBtn = document.getElementById('resetFiltersBtn');
+    const heroDealsBtn = document.getElementById('heroDealsBtn');
+
+    // Cart Drawer Refs
+    const cartBackdrop = document.getElementById('cartBackdrop');
+    const cartDrawer = document.getElementById('cartDrawer');
+    const openCartBtn = document.getElementById('openCartBtn');
+    const closeCartBtn = document.getElementById('closeCartBtn');
+    const cartCountBadge = document.getElementById('cartCountBadge');
+    const drawerItemCount = document.getElementById('drawerItemCount');
+    const cartItemsContainer = document.getElementById('cartItemsContainer');
+    const cartEmptyState = document.getElementById('cartEmptyState');
+    const checkoutForm = document.getElementById('checkoutForm');
+    const cartSubtotalEl = document.getElementById('cartSubtotal');
+    const cartDeliveryEl = document.getElementById('cartDelivery');
+    const cartTotalEl = document.getElementById('cartTotal');
+    const orderConfirmation = document.getElementById('orderConfirmation');
+    const confirmationDetails = document.getElementById('confirmationDetails');
+
+    // Checkout Inputs
+    const customerNameInput = document.getElementById('customerName');
+    const customerPhoneInput = document.getElementById('customerPhone');
+    const nameError = document.getElementById('nameError');
+    const phoneError = document.getElementById('phoneError');
+
+    // Quick View Modal Refs
+    const quickViewModal = document.getElementById('quickViewModal');
+    const closeQvBtn = document.getElementById('closeQvBtn');
+    const qvImage = document.getElementById('qvImage');
+    const qvCategory = document.getElementById('qvCategory');
+    const qvTitle = document.getElementById('qvTitle');
+    const qvPrice = document.getElementById('qvPrice');
+    const qvRating = document.getElementById('qvRating');
+    const qvDescription = document.getElementById('qvDescription');
+    const qvAddToCartBtn = document.getElementById('qvAddToCartBtn');
+
+    // Toast
+    const toastEl = document.getElementById('toast');
+    let toastTimer = null;
+
+    function showToast(message) {
+      toastEl.textContent = message;
+      toastEl.classList.remove('opacity-0', 'pointer-events-none');
+      toastEl.classList.add('opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.remove('opacity-100');
+        toastEl.classList.add('opacity-0', 'pointer-events-none');
+      }, 2200);
+    }
+
+    function formatPrice(amount) {
+      return `$${amount.toFixed(2)}`;
+    }
+
+    function getFilteredProducts() {
+      let list = PRODUCTS.filter((p) => {
+        const matchesCategory = state.category === 'All' || p.category === state.category;
+        const matchesDeals = !state.dealsOnly || p.isDeal;
+        const q = state.search.trim().toLowerCase();
+        const matchesSearch =
+          !q ||
+          p.name.toLowerCase().includes(q) ||
+          p.category.toLowerCase().includes(q) ||
+          p.description.toLowerCase().includes(q);
+        return matchesCategory && matchesDeals && matchesSearch;
+      });
+
+      if (state.sort === 'price-asc') {
+        list = [...list].sort((a, b) => a.price - b.price);
+      } else if (state.sort === 'price-desc') {
+        list = [...list].sort((a, b) => b.price - a.price);
+      } else if (state.sort === 'rating') {
+        list = [...list].sort((a, b) => b.rating - a.rating);
+      }
+      return list;
+    }
+
+    function renderProducts() {
+      const items = getFilteredProducts();
+      resultsCount.textContent = `Showing ${items.length} ${items.length === 1 ? 'product' : 'products'}`;
+
+      if (!items.length) {
+        productGrid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      productGrid.innerHTML = items
+        .map(
+          (p) => `
+          <article class="group rounded-2xl border border-line bg-white overflow-hidden flex flex-col hover:border-ink/40 transition">
+            <div class="relative aspect-square bg-neutral-100 overflow-hidden">
+              <img
+                src="${p.image}"
+                alt="${p.name}"
+                loading="lazy"
+                onerror="this.onerror=null;this.src='${FALLBACK_IMG}';"
+                class="w-full h-full object-cover group-hover:scale-[1.03] transition duration-300"
+              />
+              ${p.isDeal ? '<span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-ink text-white text-[11px] font-semibold">Deal</span>' : ''}
+              <button
+                type="button"
+                data-qv="${p.id}"
+                class="qv-trigger absolute bottom-3 right-3 px-3 py-1.5 rounded-lg bg-white/95 backdrop-blur border border-line text-xs font-medium text-ink opacity-100 sm:opacity-0 sm:group-hover:opacity-100 hover:border-ink transition"
+              >
+                Quick View
+              </button>
+            </div>
+            <div class="p-4 flex-1 flex flex-col justify-between gap-4">
+              <div>
+                <div class="flex items-center justify-between gap-2 text-xs text-muted">
+                  <span class="px-2 py-0.5 rounded-md bg-neutral-100 font-medium">${p.category}</span>
+                  <span class="inline-flex items-center gap-1 text-ink font-medium">
+                    ★ ${p.rating.toFixed(1)} <span class="text-muted font-normal">(${p.reviews})</span>
+                  </span>
+                </div>
+                <h3 class="font-semibold text-sm sm:text-base text-ink mt-2.5 leading-snug">${p.name}</h3>
+                <div class="flex items-baseline gap-2 mt-1.5">
+                  <span class="text-base font-semibold text-ink">${formatPrice(p.price)}</span>
+                  ${p.compareAt ? `<span class="text-xs text-muted line-through">${formatPrice(p.compareAt)}</span>` : ''}
+                </div>
+              </div>
+              <button
+                type="button"
+                data-add="${p.id}"
+                class="add-to-cart-btn w-full py-2.5 px-4 rounded-xl bg-ink text-white text-sm font-medium hover:bg-neutral-800 active:scale-[0.99] transition"
+              >
+                Add to Cart
+              </button>
+            </div>
+          </article>
+        `
+        )
+        .join('');
+    }
+
+    function updateCategoryPillsUI() {
+      categoryPills.querySelectorAll('.cat-pill').forEach((btn) => {
+        const isActive = btn.dataset.category === state.category;
+        btn.className = isActive
+          ? 'cat-pill active px-4 py-2 rounded-xl text-sm font-medium border transition shrink-0 bg-ink text-white border-ink'
+          : 'cat-pill px-4 py-2 rounded-xl text-sm font-medium border transition shrink-0 bg-white text-muted border-line hover:border-ink hover:text-ink';
+      });
+      dealsOnlyToggle.className = state.dealsOnly
+        ? 'text-xs font-semibold px-3.5 py-1.5 rounded-lg border border-ink bg-ink text-white transition self-start sm:self-auto'
+        : 'text-xs font-semibold px-3.5 py-1.5 rounded-lg border border-line bg-white hover:border-ink transition self-start sm:self-auto';
+    }
+
+    // Cart Operations
+    function addToCart(productId) {
+      const product = PRODUCTS.find((p) => p.id === productId);
+      if (!product) return;
+      const existing = state.cart.find((item) => item.id === productId);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        state.cart.push({ ...product, qty: 1 });
+      }
+      orderConfirmation.classList.add('hidden');
+      renderCart();
+      showToast(`Added "${product.name}" to cart`);
+    }
+
+    function changeQty(productId, delta) {
+      const item = state.cart.find((i) => i.id === productId);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) {
+        state.cart = state.cart.filter((i) => i.id !== productId);
+      }
+      renderCart();
+    }
+
+    function removeFromCart(productId) {
+      state.cart = state.cart.filter((i) => i.id !== productId);
+      renderCart();
+    }
+
+    function renderCart() {
+      const totalItems = state.cart.reduce((sum, item) => sum + item.qty, 0);
+      cartCountBadge.textContent = String(totalItems);
+      drawerItemCount.textContent = `${totalItems} ${totalItems === 1 ? 'item' : 'items'}`;
+
+      if (!state.cart.length) {
+        cartItemsContainer.innerHTML = '';
+        cartEmptyState.classList.remove('hidden');
+        checkoutForm.classList.add('hidden');
+        return;
+      }
+
+      cartEmptyState.classList.add('hidden');
+      checkoutForm.classList.remove('hidden');
+
+      cartItemsContainer.innerHTML = state.cart
+        .map(
+          (item) => `
+          <div class="flex gap-3 p-3 rounded-xl border border-line bg-white">
+            <img
+              src="${item.image}"
+              alt="${item.name}"
+              onerror="this.onerror=null;this.src='${FALLBACK_IMG}';"
+              class="w-16 h-16 rounded-lg object-cover bg-neutral-100 shrink-0"
+            />
+            <div class="flex-1 min-w-0">
+              <div class="flex items-start justify-between gap-2">
+                <h4 class="text-sm font-medium text-ink truncate">${item.name}</h4>
+                <button
+                  type="button"
+                  data-remove="${item.id}"
+                  aria-label="Remove ${item.name}"
+                  class="remove-item-btn text-xs text-muted hover:text-red-600 transition shrink-0"
+                >
+                  Remove
+                </button>
+              </div>
+              <p class="text-xs text-muted mt-0.5">${formatPrice(item.price)} each</p>
+              <div class="flex items-center justify-between mt-2.5">
+                <div class="inline-flex items-center border border-line rounded-lg overflow-hidden">
+                  <button type="button" data-qty-minus="${item.id}" aria-label="Decrease quantity" class="qty-minus w-7 h-7 text-sm hover:bg-neutral-100 transition">−</button>
+                  <span class="px-2.5 text-xs font-semibold text-ink">${item.qty}</span>
+                  <button type="button" data-qty-plus="${item.id}" aria-label="Increase quantity" class="qty-plus w-7 h-7 text-sm hover:bg-neutral-100 transition">+</button>
+                </div>
+                <span class="text-sm font-semibold text-ink">${formatPrice(item.price * item.qty)}</span>
+              </div>
+            </div>
+          </div>
+        `
+        )
+        .join('');
+
+      const subtotal = state.cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+      const delivery = subtotal >= 120 ? 0 : 12;
+      cartSubtotalEl.textContent = formatPrice(subtotal);
+      cartDeliveryEl.textContent = delivery === 0 ? 'Free' : formatPrice(delivery);
+      cartTotalEl.textContent = formatPrice(subtotal + delivery);
+    }
+
+    // Drawer Controls
+    function openCart() {
+      cartBackdrop.classList.add('open');
+      cartDrawer.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeCart() {
+      cartBackdrop.classList.remove('open');
+      cartDrawer.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    // Quick View Controls
+    function openQuickView(productId) {
+      const p = PRODUCTS.find((item) => item.id === productId);
+      if (!p) return;
+      state.activeQuickViewId = p.id;
+      qvImage.src = p.image;
+      qvImage.alt = p.name;
+      qvCategory.textContent = p.category;
+      qvTitle.textContent = p.name;
+      qvPrice.textContent = formatPrice(p.price);
+      qvRating.textContent = `★ ${p.rating.toFixed(1)} (${p.reviews} reviews)`;
+      qvDescription.textContent = p.description;
+      quickViewModal.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeQuickView() {
+      quickViewModal.classList.remove('open');
+      state.activeQuickViewId = null;
+      if (!cartDrawer.classList.contains('open')) {
+        document.body.style.overflow = '';
+      }
+    }
+
+    // Phone Formatting (+998 XX XXX XX XX)
+    function formatUzPhone(raw) {
+      let digits = raw.replace(/\D/g, '');
+      if (digits.startsWith('998')) {
+        digits = digits.slice(3);
+      }
+      digits = digits.slice(0, 9);
+      const parts = [];
+      if (digits.length > 0) parts.push(digits.slice(0, 2));
+      if (digits.length > 2) parts.push(digits.slice(2, 5));
+      if (digits.length > 5) parts.push(digits.slice(5, 7));
+      if (digits.length > 7) parts.push(digits.slice(7, 9));
+      return '+998' + (parts.length ? ' ' + parts.join(' ') : ' ');
+    }
+
+    customerPhoneInput.addEventListener('input', (e) => {
+      e.target.value = formatUzPhone(e.target.value);
+      phoneError.classList.add('hidden');
+      customerPhoneInput.classList.remove('border-red-500');
+    });
+
+    customerNameInput.addEventListener('input', () => {
+      nameError.classList.add('hidden');
+      customerNameInput.classList.remove('border-red-500');
+    });
+
+    // Checkout Validation & Submission
+    checkoutForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const nameVal = customerNameInput.value.trim();
+      const phoneDigits = customerPhoneInput.value.replace(/\D/g, '');
+
+      let valid = true;
+      if (nameVal.length < 2) {
+        nameError.classList.remove('hidden');
+        customerNameInput.classList.add('border-red-500');
+        valid = false;
+      }
+      // Valid Uzbek number: 998 + 9 digits = 12 digits
+      if (!(phoneDigits.startsWith('998') && phoneDigits.length === 12)) {
+        phoneError.classList.remove('hidden');
+        customerPhoneInput.classList.add('border-red-500');
+        valid = false;
+      }
+      if (!valid) return;
+
+      const totalText = cartTotalEl.textContent;
+      const formattedPhone = formatUzPhone(customerPhoneInput.value).trim();
+      const orderId = 'ONL-' + Math.floor(100000 + Math.random() * 900000);
+
+      state.cart = [];
+      renderCart();
+      checkoutForm.reset();
+      customerPhoneInput.value = '+998 ';
+
+      confirmationDetails.textContent = `Reference ${orderId} for ${nameVal} (${formattedPhone}). Total: ${totalText}. We will contact you shortly to confirm delivery.`;
+      orderConfirmation.classList.remove('hidden');
+      showToast('Order placed successfully');
+    });
+
+    // Event Listeners
+    categoryPills.addEventListener('click', (e) => {
+      const btn = e.target.closest('.cat-pill');
+      if (!btn) return;
+      state.category = btn.dataset.category;
+      updateCategoryPillsUI();
+      renderProducts();
+    });
+
+    sortSelect.addEventListener('change', (e) => {
+      state.sort = e.target.value;
+      renderProducts();
+    });
+
+    dealsOnlyToggle.addEventListener('click', () => {
+      state.dealsOnly = !state.dealsOnly;
+      updateCategoryPillsUI();
+      renderProducts();
+    });
+
+    heroDealsBtn.addEventListener('click', () => {
+      state.dealsOnly = true;
+      updateCategoryPillsUI();
+      renderProducts();
+      document.getElementById('deals').scrollIntoView({ behavior: 'smooth' });
+    });
+
+    function syncSearch(value) {
+      state.search = value;
+      if (searchInputDesktop.value !== value) searchInputDesktop.value = value;
+      if (searchInputMobile.value !== value) searchInputMobile.value = value;
+      renderProducts();
+    }
+
+    searchInputDesktop.addEventListener('input', (e) => syncSearch(e.target.value));
+    searchInputMobile.addEventListener('input', (e) => syncSearch(e.target.value));
+
+    resetFiltersBtn.addEventListener('click', () => {
+      state.category = 'All';
+      state.search = '';
+      state.sort = 'featured';
+      state.dealsOnly = false;
+      sortSelect.value = 'featured';
+      syncSearch('');
+      updateCategoryPillsUI();
+      renderProducts();
+    });
+
+    productGrid.addEventListener('click', (e) => {
+      const addBtn = e.target.closest('.add-to-cart-btn');
+      if (addBtn) {
+        addToCart(addBtn.dataset.add);
+        return;
+      }
+      const qvBtn = e.target.closest('.qv-trigger');
+      if (qvBtn) {
+        openQuickView(qvBtn.dataset.qv);
+      }
+    });
+
+    cartItemsContainer.addEventListener('click', (e) => {
+      const minus = e.target.closest('.qty-minus');
+      const plus = e.target.closest('.qty-plus');
+      const remove = e.target.closest('.remove-item-btn');
+      if (minus) changeQty(minus.dataset.qtyMinus, -1);
+      if (plus) changeQty(plus.dataset.qtyPlus, 1);
+      if (remove) removeFromCart(remove.dataset.remove);
+    });
+
+    qvAddToCartBtn.addEventListener('click', () => {
+      if (state.activeQuickViewId) {
+        addToCart(state.activeQuickViewId);
+        closeQuickView();
+        openCart();
+      }
+    });
+
+    openCartBtn.addEventListener('click', openCart);
+    closeCartBtn.addEventListener('click', closeCart);
+    cartBackdrop.addEventListener('click', closeCart);
+    closeQvBtn.addEventListener('click', closeQuickView);
+    quickViewModal.addEventListener('click', (e) => {
+      if (e.target === quickViewModal) closeQuickView();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeQuickView();
+        closeCart();
+      }
+    });
+
+    // Initial Render
+    renderProducts();
+    renderCart();
+  </script>
+</body>
+</html>
